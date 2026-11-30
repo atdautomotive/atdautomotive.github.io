@@ -67,7 +67,12 @@ function initReviews(placeId, apiKey, cacheKey) {
 
   var CACHE_KEY = cacheKey || 'atd-reviews-v2';
   var CACHE_TTL_MS = 24 * 60 * 60 * 1000;
-  var MAX_CARDS = 4;
+  var MAX_CARDS = 5; /* Places API returns at most 5 reviews */
+
+  var writeReview = section.querySelector('.js-write-review');
+  if (writeReview) {
+    writeReview.href = 'https://search.google.com/local/writereview?placeid=' + encodeURIComponent(placeId);
+  }
 
   var cached = readCache();
   if (cached) {
@@ -105,6 +110,7 @@ function initReviews(placeId, apiKey, cacheKey) {
     if (countEl) countEl.textContent = count + (count === 1 ? ' review' : ' reviews');
     var summaryStars = section.querySelector('.reviews-rating-stars');
     if (summaryStars && typeof data.rating === 'number') summaryStars.textContent = renderStars(data.rating);
+    renderHeroRating(rating, count, data.rating);
 
     var grid = section.querySelector('.js-reviews-grid');
     grid.replaceChildren();
@@ -160,6 +166,18 @@ function initReviews(placeId, apiKey, cacheKey) {
     card.appendChild(meta);
 
     return card;
+  }
+
+  /* Hero badge uses Google's live rating and count, never a hard-coded claim. */
+  function renderHeroRating(ratingText, count, ratingNum) {
+    var badge = document.querySelector('.js-hero-rating');
+    if (!badge || !ratingText || !count) return;
+    badge.querySelector('.js-hero-rating-stars').textContent = renderStars(ratingNum);
+    badge.querySelector('.js-hero-rating-value').textContent = ratingText;
+    badge.querySelector('.js-hero-rating-count').textContent =
+      'from ' + count + (count === 1 ? ' Google review' : ' Google reviews');
+    badge.setAttribute('aria-label', 'Rated ' + ratingText + ' out of 5 from ' + count + ' Google reviews. Read reviews.');
+    badge.removeAttribute('hidden');
   }
 
   function renderStars(n) {

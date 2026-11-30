@@ -423,6 +423,42 @@ header {
 .reviews-cta:hover,
 .reviews-cta:focus { background: var(--red-hover); }
 
+.reviews-cta + .reviews-cta { margin-left: 0.6rem; }
+
+.reviews-cta-secondary {
+  background: transparent;
+  border: 2px solid var(--red);
+  padding: calc(0.7rem - 2px) calc(1.4rem - 2px);
+}
+
+.reviews-cta-secondary:hover,
+.reviews-cta-secondary:focus { background: var(--red); }
+
+a.review-author:hover,
+a.review-author:focus { text-decoration: underline; }
+
+.hero-rating {
+  display: flex;
+  width: fit-content;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+  margin: 0 auto 1.4rem;
+  color: var(--white);
+  font-size: 0.95rem;
+  text-decoration: none;
+}
+
+.hero-rating[hidden] { display: none; }
+
+.hero-rating-stars { color: var(--red); letter-spacing: 0.05em; }
+
+.hero-rating strong { font-family: var(--font-heading); font-size: 1.15rem; }
+
+.hero-rating:hover span:last-child,
+.hero-rating:focus span:last-child { text-decoration: underline; }
+
 .contact {
   padding: 4rem 0;
 }
@@ -491,6 +527,8 @@ header {
 @media (min-width: 700px) {
   .services-grid { grid-template-columns: 1fr 1fr; }
   .reviews-grid  { grid-template-columns: 1fr 1fr; }
+  /* An odd last card (e.g. the 5th) spans the full row instead of sitting alone */
+  .review-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
 
 @media (max-width: 699px) {
