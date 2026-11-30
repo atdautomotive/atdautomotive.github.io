@@ -67,7 +67,11 @@ function initReviews(placeId, apiKey, cacheKey) {
 
   var CACHE_KEY = cacheKey || 'atd-reviews-v2';
   var CACHE_TTL_MS = 24 * 60 * 60 * 1000;
-  var MAX_CARDS = 5; /* Places API returns at most 5 reviews */
+  /* Places API returns up to 5 "most relevant" reviews and can't be asked for
+     the newest, so we pick from those: good ones only, latest first. The
+     average and total count shown are always Google's figures for all reviews. */
+  var MAX_CARDS = 4;
+  var MIN_STARS = 4;
 
   var writeReview = section.querySelector('.js-write-review');
   if (writeReview) {
@@ -115,10 +119,15 @@ function initReviews(placeId, apiKey, cacheKey) {
     var grid = section.querySelector('.js-reviews-grid');
     grid.replaceChildren();
     var visible = data.reviews
-      .filter(function (r) { return r && r.text && r.text.text; })
+      .filter(function (r) {
+        return r && r.text && r.text.text && typeof r.rating === 'number' && r.rating >= MIN_STARS;
+      })
+      .sort(function (a, b) {
+        return (Date.parse(b.publishTime) || 0) - (Date.parse(a.publishTime) || 0);
+      })
       .slice(0, MAX_CARDS);
 
-    if (visible.length === 0) return;
+    grid.hidden = visible.length === 0;
     visible.forEach(function (review) { grid.appendChild(buildCard(review)); });
 
     section.removeAttribute('hidden');
