@@ -1,4 +1,4 @@
-/* ATD Mobile Automotive — footer year, nav, tap-to-call, map embed, reviews. */
+/* ATD Mobile Automotive — footer year, nav, tap-to-call, reviews. */
 
 (function () {
   'use strict';
@@ -9,7 +9,6 @@
 
   initNav();
   initPhone(cfg.phone);
-  initMap(cfg.placeId, cfg.mapsApiKey);
   initReviews(cfg.placeId, cfg.mapsApiKey, cfg.reviewsCacheKey);
 })();
 
@@ -62,15 +61,6 @@ function initPhone(parts) {
   });
 }
 
-function initMap(placeId, apiKey) {
-  var iframe = document.querySelector('.js-map-embed');
-  if (!iframe || !placeId || !apiKey) return;
-
-  iframe.src = 'https://www.google.com/maps/embed/v1/place?key=' +
-    encodeURIComponent(apiKey) +
-    '&q=place_id:' + encodeURIComponent(placeId);
-}
-
 function initReviews(placeId, apiKey, cacheKey) {
   var section = document.getElementById('reviews');
   if (!section || !placeId || !apiKey) return;
@@ -113,6 +103,8 @@ function initReviews(placeId, apiKey, cacheKey) {
     var countEl = section.querySelector('.js-reviews-count');
     if (ratingEl) ratingEl.textContent = rating;
     if (countEl) countEl.textContent = count + (count === 1 ? ' review' : ' reviews');
+    var summaryStars = section.querySelector('.reviews-rating-stars');
+    if (summaryStars && typeof data.rating === 'number') summaryStars.textContent = renderStars(data.rating);
 
     var grid = section.querySelector('.js-reviews-grid');
     grid.replaceChildren();
@@ -143,9 +135,18 @@ function initReviews(placeId, apiKey, cacheKey) {
     var meta = document.createElement('div');
     meta.className = 'review-meta';
 
-    var author = document.createElement('span');
+    /* Google's Places policy requires author attribution, linked to the
+       author's profile when one is provided. */
+    var attribution = review.authorAttribution || {};
+    var profileUri = typeof attribution.uri === 'string' && /^https:\/\//.test(attribution.uri) ? attribution.uri : '';
+    var author = document.createElement(profileUri ? 'a' : 'span');
     author.className = 'review-author';
-    author.textContent = (review.authorAttribution && review.authorAttribution.displayName) || 'Google reviewer';
+    author.textContent = attribution.displayName || 'Google reviewer';
+    if (profileUri) {
+      author.href = profileUri;
+      author.target = '_blank';
+      author.rel = 'noopener noreferrer';
+    }
 
     var date = document.createElement('span');
     date.className = 'review-date';
